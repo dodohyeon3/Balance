@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>랜덤 밸런스 게임</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100dvh;
+      background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Apple SD Gothic Neo', 'Nanum Gothic', sans-serif;
+      padding: 24px 20px;
+      color: #fff;
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+
+    .header h1 {
+      font-size: 1.5rem;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      color: #fff;
+    }
+
+    .header p {
+      font-size: 0.82rem;
+      color: rgba(255,255,255,0.5);
+      margin-top: 6px;
+    }
+
+    .card {
+      background: rgba(255, 255, 255, 0.06);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 24px;
+      padding: 32px 24px;
+      width: 100%;
+      max-width: 420px;
+      min-height: 220px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      position: relative;
+    }
+
+    .question-number {
+      position: absolute;
+      top: 16px;
+      right: 20px;
+      font-size: 0.72rem;
+      color: rgba(255,255,255,0.35);
+      font-weight: 600;
+    }
+
+    .question-text {
+      font-size: 1.1rem;
+      font-weight: 600;
+      line-height: 1.7;
+      color: #fff;
+      word-break: keep-all;
+      white-space: pre-line;
+    }
+
+    .question-text.hidden {
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+
+    .question-text.visible {
+      opacity: 1;
+      transform: translateY(0);
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+
+    .options {
+      display: flex;
+      gap: 12px;
+      margin-top: 20px;
+      width: 100%;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .option-badge {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 50px;
+      padding: 8px 18px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #f0c040;
+      word-break: keep-all;
+    }
+
+    .btn {
+      margin-top: 32px;
+      width: 100%;
+      max-width: 420px;
+      padding: 18px;
+      background: linear-gradient(135deg, #e94560, #c01048);
+      border: none;
+      border-radius: 16px;
+      color: #fff;
+      font-size: 1.05rem;
+      font-weight: 800;
+      cursor: pointer;
+      letter-spacing: 0.5px;
+      box-shadow: 0 8px 24px rgba(233, 69, 96, 0.4);
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+      box-shadow: 0 4px 12px rgba(233, 69, 96, 0.3);
+    }
+
+    .counter {
+      margin-top: 20px;
+      font-size: 0.78rem;
+      color: rgba(255,255,255,0.35);
+    }
+
+    .tag {
+      position: absolute;
+      top: 16px;
+      left: 20px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: #e94560;
+      background: rgba(233,69,96,0.15);
+      border: 1px solid rgba(233,69,96,0.3);
+      border-radius: 50px;
+      padding: 3px 10px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="header">
+  <h1>🎲 랜덤 밸런스</h1>
+  <p>버튼을 눌러 질문을 뽑아보세요!</p>
+</div>
+
+<div class="card" id="card">
+  <span class="tag" id="tag">BALANCE</span>
+  <span class="question-number" id="qnum"></span>
+  <div class="question-text visible" id="qtext">버튼을 눌러<br>첫 질문을 뽑아보세요 👀</div>
+  <div class="options" id="options"></div>
+</div>
+
+<button class="btn" id="btn" onclick="showRandom()">🎲 랜덤 질문 뽑기</button>
+<div class="counter" id="counter"></div>
+
+<script>
+  const questions = [
+    { q: "썸, 헷갈린 사람 잘못 vs 헷갈리게 한 사람 잘못", opts: ["헷갈린 사람 잘못", "헷갈리게 한 사람 잘못"] },
+    { q: "플러팅, 나한테만 유난히 웃어두는 사람 vs 은근한 스킨십", opts: ["나한테만 유난히 웃어줌", "은근한 스킨십"] },
+    { q: "직장 동료가 술자릴 제안했다. '혹시 날 좋아하나?'라는 생각이 들 법한 장소는?", opts: ["한강", "집"] },
+    { q: "썸 탈 때, 같이 영화를 본다면?", opts: ["멜로", "호러"] },
+    { q: "전 애인과 밤새 술자리 vs 이성 친구와 단둘이 1박2일", opts: ["전 애인과 밤새 술자리", "이성 친구와 단둘이 1박2일"] },
+    { q: "내 애인의 이성 헬스장 메이트 vs 고민 상담 메이트 — 더 싫은 것은?", opts: ["이성 헬스장 메이트", "고민 상담 메이트"] },
+    { q: "술찌 애인 vs 술꾼 애인", opts: ["술찌 애인", "술꾼 애인"] },
+    { q: "좋아하는 후배들 술 사주기 vs 싫어하는 선배한테 비싼 술 얻어먹기", opts: ["좋아하는 후배 술 사주기", "싫어하는 선배한테 얻어먹기"] },
+    { q: "학교 연말파티 때 고백 받기 vs 학교 와서 엉엉 울며 매달리는 애인", opts: ["연말파티에서 고백 받기", "학교 와서 매달리는 애인"] },
+    { q: "사랑이 더 싹틀 거 같은 동호회는?", opts: ["보드게임", "러닝"] },
+    { q: "목욕탕에 불남. 얼굴 가리기 vs 몸 가리기", opts: ["얼굴 가리기", "몸 가리기"] },
+    { q: "미팅 나가서 더 짜증나는 친구는?", opts: ["최악인 사람과 계속 엮는 친구", "내 숨기고 싶은 과거 맘대로 말하는 친구"] },
+    { q: "애인이 바퀴벌레로 변한다면?", opts: ["키운다", "죽인다"] },
+    { q: "절친의 세 번째 결혼식 축의금", opts: ["한다", "안한다"] },
+    { q: "사귄지 한달, 커플 브라질리언 왁싱 vs 방송댄스", opts: ["커플 브라질리언 왁싱", "커플 방송댄스"] },
+    { q: "최악의 기념일 선물은?", opts: ["구강 청결 세트", "마트 증정품"] },
+    { q: "더 어이없는 이별 상황은?", opts: ["이별 통보하면서 브이로그", "그동안 산 영수증 가지고 정산 요구"] },
+    { q: "친구랑 둘이 보기로 했는데 더 화나는 상황은?", opts: ["말도 없이 자기 애인 데려옴", "이중약속"] },
+    { q: "셋이 술을 마시다 애인이 먼저 뻗음. 애인의 친구와 남은 술을 마신다?", opts: ["마신다", "안 마신다"] },
+    { q: "40살까지 솔로면 둘이 결혼하자 — 이건?", opts: ["사랑이다", "우정이다"] },
+    { q: "이별 진상, 더 짜증나는 상황은?", opts: ["택시에서 목적지 말 안하기", "모임에서 말도 안하고 분위기 흐리기"] },
+    { q: "썸, 노래방에서 더 싫은 것은?", opts: ["노래에 내 이름 넣고 고백하기", "내 노래에 점수 매기기"] },
+    { q: "썸일 때 불러주고 싶은 노래 장르는?", opts: ["감성 발라드", "신나는 팝"] },
+    { q: "노래방에서 더 하기 싫은 것은?", opts: ["하이라이트만 스틸당함", "마이크에 입 대고 부름"] },
+    { q: "관계 중 더 싫은 것은?", opts: ["결벽증", "중계"] },
+    { q: "애인의 행동 더 싫은 것은?", opts: ["매번 가르치려드는 유식자", "매번 고집부리는 무식자"] },
+    { q: "웃음 못 참는 상황은?", opts: ["교수님께 혼나는데 방귀 낌", "말하다가 가발 벗겨지심"] },
+    { q: "더 민망한 소개팅 상황은?", opts: ["소개팅 후 이에 고춧가루 파티", "코털 삐져나옴"] },
+    { q: "애인과 싸울 때 더 화나는 상황은?", opts: ["멋대로 신조어 사용", "격하게 존댓말만 씀"] },
+    { q: "애인 외 다른 사람에게 설레면?", opts: ["바람이다", "아니다"] },
+    { q: "'오늘따라 술이 달다' 멘트, 플러팅이다?", opts: ["플러팅이다", "아니다"] },
+    { q: "고백 방식", opts: ["술김에 고백", "카톡 고백"] },
+    { q: "어떤 사람이 더 좋아?", opts: ["결혼하기 좋은 사람", "연애하기 좋은 사람"] },
+    { q: "환승연애, 바람이다?", opts: ["바람이다", "아니다"] },
+    { q: "내시경 마취로 비몽사몽한 애인의 속마음 — 더 속상한 것은?", opts: ["전 애인 이름 부르며 보고싶다고 울기", "내 부족한 점 토로"] },
+    { q: "더 서운한 상황은?", opts: ["소개 못해줄 만큼 내가 부끄러워서", "만만해서 술자리마다 부른 거였음"] },
+    { q: "내 애인의 이성친구, 더 폭스 짓은?", opts: ["단둘이 인생네컷 찍자 하기", "뜬금없이 아픈 티 내는 사진 보내기"] },
+    { q: "친구와 내 애인 번호 교환 가능?", opts: ["가능하다", "불가능하다"] },
+    { q: "애인의 이성친구 더 거슬리는 행동은?", opts: ["밤 늦게 자주 연락", "수시로 가볍게 스킨십"] },
+    { q: "소개팅 주선자가 '얘 진짜 예뻐'라는데 '너보다?'라고 했다면?", opts: ["관심 있다", "외모 확인차 한 말이다"] },
+    { q: "더 빨리 헤어질 것 같은 상대는?", opts: ["혼전순결", "할 거 다 하고 플라토닉으로 회귀"] },
+    { q: "만나기 더 부담스러운 상대는?", opts: ["연애 경험 많고 100일 넘긴 적 없음", "10년 사귄 전 애인 있음 (헤어진 지 한달)"] },
+    { q: "고민을 나누면?", opts: ["두 배", "절반"] },
+    { q: "모기, 더 싫은 것은?", opts: ["소리 없이 물림", "소리만 있음"] },
+    { q: "헤어진 뒤 더 신경 쓰이는 것은?", opts: ["상대가 대박 (사업 성공, 자아실현)", "상대가 쪽박 (사업 실패, 정리 해고)"] },
+    { q: "이성 사이에 '너 진짜 귀엽다', 플러팅이다?", opts: ["플러팅이다", "아니다"] },
+    { q: "고백은?", opts: ["확신이 들 때 해야 한다", "작은 호감에서도 가능"] },
+    { q: "더 같이 여행 가고 싶은 사람은?", opts: ["보부상 (짐이 크고 엄청 많음)", "잡지식 (24시간 입이 안 쉼)"] },
+    { q: "친구와 배낭 여행, 한 이불을 덮고 자야 한다면?", opts: ["방귀쟁이", "이불 소유욕"] },
+    { q: "애인이 먹던 핫도그, 내 친구가 한입만 달라고 한다면?", opts: ["괜찮다", "안 괜찮다"] },
+    { q: "지레 바쁠 거라 짐작하고 나 빼고 여행 간 친구들, 이건?", opts: ["배려다", "제외다"] },
+    { q: "연애 상담 받는 애인 — 더 싫은 상황은?", opts: ["전부 커뮤에 물어봄", "전부 이성 친구에게 물어봄"] },
+    { q: "친구 모임에서 더 싫은 사람은?", opts: ["자기 자랑이 너무 심함", "자기 비하가 너무 심함"] },
+    { q: "도망가고 싶은 상황은?", opts: ["X 집에 성인용품 시킴", "거지꼴로 다니다가 X 만남 (옆에 새 애인)"] },
+    { q: "6개월 사귄 애인이 나랑 사귀기 전에 잡은 동기들과 해외여행, 어떻게 할래?", opts: ["보낸다", "안 보낸다"] },
+    { q: "더 최악인 상황은?", opts: ["좋아하는 동료와 최악의 여행지", "싫어하는 동료와 최고의 여행지"] },
+    { q: "좋아하면 헷갈리게 말하지 않는다 — 맞다?", opts: ["맞다", "아니다"] },
+    { q: "'너 주변에 이성 친구 많을 것 같다' — 이건?", opts: ["칭찬이다", "아니다"] },
+    { q: "더 기분 나쁜 것은?", opts: ["기념일 편지 지피티로 씀", "사과 문자 지피티로 씀"] },
+    { q: "집에 혼자 있는 밤, 더 무서운 상황은?", opts: ["다른 방에서 자꾸 소리남", "센서등이 자꾸 켜짐"] },
+    { q: "더 두려운 상황은?", opts: ["내게는 단점뿐인 애인을 주변에서 극찬", "내게는 장점뿐인 애인을 주변에서 비난"] },
+    { q: "회식 후 후폭풍이 더 심한 것은?", opts: ["진실게임", "야자타임"] },
+    { q: "친구 모임에 데려간 애인 — 더 서운한 상황은?", opts: ["나랑 싸운 썰 풀기", "내 친구들만 챙겨주는 애인"] },
+    { q: "연락 없는 애인, 몇 시간까지 가능?", opts: ["3시간", "6시간", "12시간", "24시간 이상"] },
+    { q: "더 짜증나는 애인과의 대화는?", opts: ["질문은 잘해주지만 '~냐?'로 끝남", "대답은 잘해주지만 '~지'로 끝남"] },
+    { q: "더 화나는 것은?", opts: ["하얀 거짓말도 못 하는 애인", "하얀 거짓말만 하는 애인"] },
+    { q: "말하는 타이밍이 더 중요한 것은?", opts: ["고백", "사과"] },
+    { q: "데이트하기 더 힘든 애인은?", opts: ["불안이 습관", "늦장이 습관"] },
+    { q: "더 받아주기 힘든 애인은?", opts: ["관종 애인 (내가 얘 애인이다를 여기저기 보여주려 함)", "은둔 애인 (같이 찍은 사진도 못 올리게 함)"] },
+    { q: "내 입사 축하파티, 더 싫은 것은?", opts: ["와서 청첩장 돌림", "취준생인데 하루 종일 한숨만 쉼"] },
+    { q: "상대방이 신뢰를 깰 만한 행동을 했다. 사람은?", opts: ["안 바뀐다", "바뀐다"] },
+    { q: "밤 10시에 연락 와서 늦게까지 술 마실 거라는 애인, 새벽 5시에 '나 이제 집에 가' 하면?", opts: ["이해 안 된다", "미리 말했으니 이해 된다"] },
+    { q: "소개팅에서 더 당황스러운 상황은?", opts: ["상대 목소리가 모기", "상대 목소리가 사오정"] },
+    { q: "키스 중 더 당황스러운 상황은?", opts: ["눈 뜨고 내 뒤 TV 시청", "내 얼굴에 재채기"] },
+    { q: "관계 중 더 별로인 것은?", opts: ["5초마다 자세 바꾸기", "5초마다 소리 바꾸기"] },
+    { q: "애인이 '나 원래 눈 낮아'라고 한다면?", opts: ["날 저격한 거다", "아니다"] },
+    { q: "회식 중 꼬시고 싶은 상대가 있다면 어디 앉는 게 좋을까?", opts: ["앞", "옆", "대각선"] },
+    { q: "이상형과 정반대인 사람이 대시하면?", opts: ["사귈 수 있다", "없다"] },
+    { q: "애인 연락처를 봤는데 더 화나는 상황은?", opts: ["내 번호 저장 안 함", "신상 정보 적어둠"] },
+    { q: "술자리 흑기사/흑장미 하는 것, 호감이다?", opts: ["호감이다", "아니다"] },
+    { q: "더 설레는 것은?", opts: ["평소에 안 꾸미다가 한 번 꾸밈", "평소에 꾸미다가 한 번 안 꾸밈"] },
+    { q: "애인의 전 연애사가 궁금하다?", opts: ["궁금하다", "안 궁금하다"] },
+    { q: "찐사라도 참을 수 없는 페티시는?", opts: ["근본 없는 역할극", "옷 찢기"] },
+    { q: "찐사라면 애인과 이것까지 공유할 수 있다 — 순위를 매겨보세요", opts: ["야동", "현관 비밀번호", "개인 위생용품", "각종 검색 기록"] },
+    { q: "사랑에서 중요한 건? — 순위를 매겨보세요", opts: ["말", "시간", "선물", "스킨십"] },
+    { q: "애인의 이성 친구 — 어디까지 가능? 순위를 매겨보세요", opts: ["당일치기 여행", "저녁에 간단한 반주", "발라드 콘서트 동행", "모임 후 집 데려줌"] },
+    { q: "더 짜증나는 것은?", opts: ["내가 모르는 애인의 습관 짚어줌", "내 애인에게 스타일 강요"] },
+    { q: "애인의 지인 중 가장 신경쓰이는 사람은?", opts: ["같은 회사 다니는 전 애인", "소꿉 친구라는 이성 친구", "헌포·클럽 데려가려는 동성 친구", "부모님이 좋아하는 옆집 이웃 (엄친아/엄친딸)"] },
+    { q: "더 싫은 애인의 이성 친구는?", opts: ["어디든 붙어다니는 소꿉 친구", "정보가 얼마 없는 뉴페이스"] },
+    { q: "아이 콘택? 시선의 순서는?", opts: ["시선 → 고개", "고개 → 시선"] },
+    { q: "술자리에서 이성에게 더 좋은 방식은?", opts: ["은근히 챙겨주기", "대놓고 챙겨주기"] },
+    { q: "삼겹살집 회식, 이성에게 가장 인기 많을 사람은?", opts: ["진행자", "고기장인", "프로챙김러", "신비주의"] },
+    { q: "키스 장소, 더 싫은 곳은?", opts: ["4DX 영화 맨 뒷좌석", "내 회사 앞 차 안 (썬팅X)"] },
+    { q: "더 호감가는 타이밍은?", opts: ["목소리", "향"] },
+    { q: "나 없는 타이밍에 내 친구들 만나는 애인?", opts: ["이해 가능", "불가능"] },
+    { q: "썸이 깨지기 쉬운 타이밍 — 순위를 매겨보세요", opts: ["본인 전 연애사 오픈", "자세한 집안 사정 오픈", "서운함 및 질투 오픈", "혼자 생리 현상 오픈"] },
+  ];
+
+  const isRanking = [83, 84, 85, 95];
+  let usedIndices = [];
+  let currentIndex = -1;
+
+  function showRandom() {
+    if (usedIndices.length === questions.length) {
+      usedIndices = [];
+    }
+
+    let idx;
+    do {
+      idx = Math.floor(Math.random() * questions.length);
+    } while (usedIndices.includes(idx));
+
+    usedIndices.push(idx);
+    currentIndex = idx;
+
+    const q = questions[idx];
+    const qnum = document.getElementById('qnum');
+    const qtext = document.getElementById('qtext');
+    const opts = document.getElementById('options');
+    const counter = document.getElementById('counter');
+    const tag = document.getElementById('tag');
+
+    qtext.classList.remove('visible');
+    qtext.classList.add('hidden');
+
+    setTimeout(() => {
+      qnum.textContent = `Q${idx + 1} / 95`;
+      qtext.textContent = q.q;
+
+      opts.innerHTML = '';
+      if (q.opts && q.opts.length > 0) {
+        q.opts.forEach(opt => {
+          const span = document.createElement('span');
+          span.className = 'option-badge';
+          span.textContent = opt;
+          opts.appendChild(span);
+        });
+      }
+
+      const isRank = [83,84,85,95].includes(idx + 1);
+      tag.textContent = isRank ? 'RANKING' : 'BALANCE';
+      tag.style.color = isRank ? '#40c0e9' : '#e94560';
+      tag.style.background = isRank ? 'rgba(64,192,233,0.15)' : 'rgba(233,69,96,0.15)';
+      tag.style.borderColor = isRank ? 'rgba(64,192,233,0.3)' : 'rgba(233,69,96,0.3)';
+
+      counter.textContent = `이번 세션에서 ${usedIndices.length}개 뽑음`;
+
+      qtext.classList.remove('hidden');
+      qtext.classList.add('visible');
+    }, 180);
+  }
+</script>
+</body>
+</html>
